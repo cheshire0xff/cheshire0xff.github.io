@@ -1,6 +1,7 @@
 ---
 title: The Good Book Paradox
 date: 2026-12-22
+ai: ChatGPT
 summary: The better a book is, the worse it gets with time.
 ---
 
