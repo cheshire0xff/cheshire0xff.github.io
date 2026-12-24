@@ -7,8 +7,10 @@ authors = [
 ]
 requires-python = ">=3.13"
 dependencies = [
+    "latex2mathml>=3.81.1",
     "mako>=1.4.3",
     "markdown>=3.11.2",
+    "pymdown-extensions>=14.0.1",
     "pyyaml>=6.0.3",
 ]
 

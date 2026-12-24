@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-import datetime
 import shutil
 from dataclasses import dataclass
 from pathlib import Path
@@ -8,14 +7,15 @@ from typing import Any
 
 from mako.lookup import TemplateLookup
 
-from . import content, feeds
+from . import content, feeds, scripts
 from .models import LANG_NAMES, Entry, Site, slugify_tag
 
-SECTION_TITLES = {"stories": "Stories", "blog": "Blog", "opinions": "Opinions"}
+SECTION_TITLES = {"stories": "Stories", "blog": "Blog", "opinions": "Opinions", "notes": "Notes"}
 NAV = [
     ("/stories/", "Stories"),
     ("/blog/", "Blog"),
     ("/opinions/", "Opinions"),
+    ("/notes/", "Notes"),
     ("/links/", "Links"),
     ("/about/", "About"),
 ]
@@ -75,13 +75,13 @@ class Builder:
                 entry.url(lang),
                 self.render("post.mako", page, entry=entry, variant=variant),
             )
+        out_dir = self.site.dist_dir / entry.base_url().strip("/")
         assets = entry.source_dir / "assets"
         if assets.is_dir():
-            shutil.copytree(
-                assets,
-                self.site.dist_dir / entry.base_url().strip("/") / "assets",
-                dirs_exist_ok=True,
-            )
+            shutil.copytree(assets, out_dir / "assets", dirs_exist_ok=True)
+        sources = entry.script_sources()
+        if sources:
+            scripts.bundle(self.site, sources, out_dir)
 
     def build(self) -> list[str]:
         site = self.site
@@ -93,10 +93,8 @@ class Builder:
 
         sections = {name: content.load_section(site.content_dir, name) for name in content.SECTIONS}
         pages = content.load_pages(site.content_dir)
-        everything = sorted(
-            (entry for entries in sections.values() for entry in entries),
-            key=lambda entry: (entry.date or datetime.date.min, entry.slug),
-            reverse=True,
+        everything = content.newest_first(
+            entry for entries in sections.values() for entry in entries
         )
 
         for entry in [*everything, *pages]:

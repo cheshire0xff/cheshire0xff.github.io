@@ -1,6 +1,6 @@
 <%!
-SECTION_NAMES = {"stories": "Stories", "blog": "Blog", "opinions": "Opinions"}
-SECTION_KINDS = {"stories": "Story", "blog": "Blog", "opinions": "Opinion"}
+SECTION_NAMES = {"stories": "Stories", "blog": "Blog", "opinions": "Opinions", "notes": "Notes"}
+SECTION_KINDS = {"stories": "Story", "blog": "Blog", "opinions": "Opinion", "notes": "Note"}
 MONTHS = {
     "en": ("Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"),
     "pl": ("sty", "lut", "mar", "kwi", "maj", "cze", "lip", "sie", "wrz", "paź", "lis", "gru"),

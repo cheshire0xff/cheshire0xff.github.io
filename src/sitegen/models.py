@@ -23,7 +23,7 @@ class ContentError(Exception):
 @dataclass(frozen=True)
 class Site:
     title: str = "cheshire0xff"
-    description: str = "Short stories, blog posts, opinions and links."
+    description: str = "Short stories, blog posts, opinions, notes and links."
     author: str = "cheshire0xff"
     url: str = field(
         default_factory=lambda: os.environ.get("SITE_URL", "https://cheshire0xff.github.io")
@@ -92,6 +92,13 @@ class Entry:
         if lang is None or lang == self.original:
             return self.base_url()
         return f"{self.base_url()}{lang}/"
+
+    def script_sources(self) -> list[Path]:
+        """TypeScript files in the entry's folder; each is bundled to <name>.js beside its pages."""
+        return sorted(self.source_dir.glob("*.ts"))
+
+    def script_urls(self) -> list[str]:
+        return [f"{self.base_url()}{source.stem}.js" for source in self.script_sources()]
 
     @property
     def main(self) -> Variant:
