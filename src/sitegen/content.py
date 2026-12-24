@@ -2,17 +2,20 @@ from __future__ import annotations
 
 import datetime
 import re
+from collections.abc import Iterable
 from pathlib import Path
 from typing import Any
 
 import markdown
 import yaml
 
+from . import mathml
 from .models import DEFAULT_LANG, LANG_NAMES, ContentError, Entry, Variant
 
-SECTIONS = ("stories", "blog", "opinions")
+SECTIONS = ("stories", "blog", "opinions", "notes")
 PAGES_DIR = "pages"
 _FRONT_MATTER = re.compile(r"\A---\s*\n(.*?)\n---\s*\n?(.*)\Z", re.DOTALL)
+_TAG = re.compile(r"</?[a-zA-Z][^>]*>")
 
 
 def split_front_matter(text: str, source: Path) -> tuple[dict[str, Any], str]:
@@ -25,8 +28,18 @@ def split_front_matter(text: str, source: Path) -> tuple[dict[str, Any], str]:
     return meta, match.group(2)
 
 
+def count_words(body: str) -> int:
+    """Words of text, without the tags of figures written in HTML."""
+    return len(re.findall(r"\w+", _TAG.sub(" ", body)))
+
+
 def render_markdown(body: str) -> str:
-    return markdown.markdown(body, extensions=["extra", "sane_lists"])
+    rendered = markdown.markdown(
+        body,
+        extensions=["extra", "sane_lists", "toc", "pymdownx.arithmatex"],
+        extension_configs={"toc": {"marker": "[toc]"}, "pymdownx.arithmatex": {"generic": True}},
+    )
+    return mathml.render(rendered)
 
 
 def _as_date(value: Any, source: Path) -> datetime.date | None:
@@ -82,7 +95,7 @@ def load_entry(section: str, entry_dir: Path) -> Entry | None:
             title=title,
             summary=str(meta.get("summary", "")),
             html=render_markdown(body),
-            words=len(re.findall(r"\w+", body)),
+            words=count_words(body),
             ai_model=_as_ai_model(meta.get("ai"), path),
         )
 
@@ -112,11 +125,15 @@ def _load_dir(section: str, directory: Path) -> list[Entry]:
     return [entry for entry in entries if entry is not None]
 
 
+def newest_first(entries: Iterable[Entry]) -> list[Entry]:
+    """Newest first. Entries from the same day keep slug order, so a numbered series reads in
+    order."""
+    by_slug = sorted(entries, key=lambda entry: entry.slug)
+    return sorted(by_slug, key=lambda entry: entry.date or datetime.date.min, reverse=True)
+
+
 def load_section(content_dir: Path, section: str) -> list[Entry]:
-    entries = _load_dir(section, content_dir / section)
-    return sorted(
-        entries, key=lambda entry: (entry.date or datetime.date.min, entry.slug), reverse=True
-    )
+    return newest_first(_load_dir(section, content_dir / section))
 
 
 def load_pages(content_dir: Path) -> list[Entry]:

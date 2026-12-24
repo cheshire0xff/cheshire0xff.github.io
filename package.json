@@ -1,0 +1,18 @@
+{
+  "name": "cheshire0xff-site-scripts",
+  "private": true,
+  "description": "Scripts for interactive posts: TypeScript next to a post's Markdown, bundled by esbuild when sitegen builds the site.",
+  "type": "module",
+  "scripts": {
+    "check": "tsc && eslint && prettier --check \"content/**/*.ts\" eslint.config.js package.json tsconfig.json",
+    "format": "prettier --write \"content/**/*.ts\" eslint.config.js package.json tsconfig.json"
+  },
+  "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "esbuild": "0.28.2",
+    "eslint": "10.17.0",
+    "prettier": "3.10.3",
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.77.0"
+  }
+}

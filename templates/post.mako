@@ -46,3 +46,6 @@
   </footer>
   % endif
 </article>
+% for url in entry.script_urls():
+<script type="module" src="${url}"></script>
+% endfor
